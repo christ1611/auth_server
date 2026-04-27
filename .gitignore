@@ -1,0 +1,9 @@
+node_modules/
+auth-service/node_modules/
+auth-web/node_modules/
+auth-web/dist/
+auth-service/uploads/
+*.env
+.env.*
+!.env.example
+package-lock.json

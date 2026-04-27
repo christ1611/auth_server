@@ -1,0 +1,15 @@
+{
+  "name": "inno-auth",
+  "private": true,
+  "workspaces": [
+    "auth-service",
+    "auth-web"
+  ],
+  "scripts": {
+    "dev:service": "npm -w auth-service run dev",
+    "dev:web": "npm -w auth-web run dev"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
