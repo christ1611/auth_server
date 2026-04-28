@@ -4,10 +4,10 @@ WORKDIR /app
 ARG VITE_API_BASE
 ENV VITE_API_BASE=$VITE_API_BASE
 
-COPY package.json ./
+COPY auth-web/package.json ./
 RUN npm install
 
-COPY . .
+COPY auth-web/ .
 RUN npm run build
 
 FROM docker.io/library/nginx:alpine
