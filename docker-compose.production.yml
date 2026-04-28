@@ -22,8 +22,9 @@ services:
       KMC_URL_CODE: "002001"
       AUTH_CORS_ORIGIN: https://auth.innoauth.com,https://www.innobooktox.com,https://innobooktox.com
       BACKEND_BASE: http://api:5800
+      UPLOAD_DIR: /app/uploads
     volumes:
-      - booktox_uploads:/app/apps/backend/uploads
+      - booktox_uploads:/app/uploads
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
     ports:
@@ -48,4 +49,4 @@ networks:
 volumes:
   booktox_uploads:
     external: true
-    name: booktox_uploads
+    name: book_tox_booktox_uploads
