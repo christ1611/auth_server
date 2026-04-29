@@ -796,4 +796,53 @@ router.get('/internal/ping-backend', async (req, res) => {
     }
 });
 
+// ── Nickname availability check ──
+router.get('/me/nickname/available', requireAuth, async (req, res) => {
+    const nickname = String(req.query.nickname || '').trim();
+    if (!nickname) return res.status(400).json({ error: 'BAD_REQUEST' });
+    try {
+        const exists = await User.findOne({
+            where: sequelize.where(sequelize.fn('lower', sequelize.col('nickname')), nickname.toLowerCase()),
+            attributes: ['id'],
+        });
+        const available = !exists || Number(exists.id) === Number(req.user.id);
+        return res.json({ available });
+    } catch (e) {
+        console.error('[GET /me/nickname/available]', e);
+        return res.status(500).json({ error: 'SERVER_ERROR' });
+    }
+});
+
+// ── Update nickname ──
+router.patch('/me', requireAuth, async (req, res) => {
+    const nickname = String(req.body?.nickname || '').trim();
+    if (!nickname) return res.status(400).json({ error: 'BAD_REQUEST' });
+    try {
+        const exists = await User.findOne({
+            where: sequelize.where(sequelize.fn('lower', sequelize.col('nickname')), nickname.toLowerCase()),
+            attributes: ['id'],
+        });
+        if (exists && Number(exists.id) !== Number(req.user.id)) {
+            return res.status(409).json({ error: 'NICKNAME_TAKEN' });
+        }
+
+        await User.update({ nickname }, { where: { id: req.user.id } });
+
+        // sync to backend booktalk DB
+        try {
+            const backendBase = (process.env.BACKEND_BASE || 'http://api:5800').replace(/\/+$/, '');
+            await axios.patch(`${backendBase}/app/internal/user-nickname`,
+                { user_id: req.user.id, nickname },
+                { headers: { 'x-internal-secret': process.env.JWT_SECRET }, timeout: 3000 }
+            );
+        } catch {}
+
+        const user = await User.findByPk(req.user.id, { attributes: ['id', 'username', 'nickname', 'avatar_url'] });
+        return res.json({ ok: true, user });
+    } catch (e) {
+        console.error('[PATCH /me]', e);
+        return res.status(500).json({ error: 'SERVER_ERROR' });
+    }
+});
+
 module.exports = router;
