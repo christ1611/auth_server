@@ -56,6 +56,7 @@ export default function RegisterPage() {
 
     const [ready, setReady] = useState(false);
     const [agreements, setAgreements] = useState<Agreements | null>(null);
+    const [appId, setAppId] = useState("");
 
     const [username, setUsername] = useState("");
     const [pw, setPw] = useState("");
@@ -109,6 +110,7 @@ export default function RegisterPage() {
             return;
         }
         setAgreements(ag);
+        setAppId(String(loc.state?.appId || ""));
         setReady(true);
     }, [loc.state, nav]);
 
@@ -388,9 +390,11 @@ export default function RegisterPage() {
             if (loc.state?.fromEvent) {
                 await customConfirm("회원가입이 완료되었습니다. InnoSpaceOne로 체험 해보세요.", "확인");
                 window.close();
+            } else if (appId === "booktalk") {
+                await customConfirm("회원가입이 완료되었습니다. 로그인해주세요.", "확인");
+                nav(`/auth/login?app_id=${appId}`, { replace: true });
             } else {
-                showMessage("회원가입이 완료되었습니다. 로그인해주세요.");
-                nav("/auth/login", { replace: true });
+                await customConfirm("회원가입이 완료되었습니다.", "확인");
             }
         } catch {
             showError("회원가입에 실패했습니다.");

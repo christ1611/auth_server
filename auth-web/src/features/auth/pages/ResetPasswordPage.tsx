@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { customConfirm } from "@/ui/confirm";
 import { usePageScale } from "@/ui/usePageScale";
 
 const BASE = {
@@ -33,13 +34,13 @@ export default function ResetPasswordPage() {
     const loc = useLocation() as any;
 
     const [resetToken, setResetToken] = useState<string | null>(null);
+    const [appId, setAppId] = useState("");
     const [pw, setPw] = useState("");
     const [pw2, setPw2] = useState("");
     const [showPw, setShowPw] = useState(false);
     const [showPw2, setShowPw2] = useState(false);
     const [busy, setBusy] = useState(false);
     const [err, setErr] = useState<string | null>(null);
-    const [success, setSuccess] = useState(false);
 
     useEffect(() => {
         const t = String(loc.state?.reset_token || "") || sessionStorage.getItem("bt.pwreset.token");
@@ -48,6 +49,7 @@ export default function ResetPasswordPage() {
             return;
         }
         setResetToken(t);
+        setAppId(String(loc.state?.appId || sessionStorage.getItem("bt.pwreset.app_id") || ""));
     }, [loc.state, nav]);
 
     const pwPolicyOk = useMemo(() => /^(?=.*[A-Za-z])(?=.*\d).{4,20}$/.test(pw), [pw]);
@@ -87,10 +89,13 @@ export default function ResetPasswordPage() {
             }
 
             sessionStorage.removeItem("bt.pwreset.token");
+            sessionStorage.removeItem("bt.pwreset.app_id");
             const u = sessionStorage.getItem("bt.pwreset.username") || "";
             sessionStorage.removeItem("bt.pwreset.username");
-            setSuccess(true);
-            setTimeout(() => nav("/auth/login", { replace: true, state: { prefill_username: u } }), 2000);
+            await customConfirm("비밀번호가 성공적으로 변경되었습니다. 로그인해주세요.", "확인");
+            if (appId === "booktalk") {
+                nav(`/auth/login?app_id=${appId}`, { replace: true, state: { prefill_username: u } });
+            }
         } catch {
             setErr("비밀번호 재설정에 실패했습니다. 다시 시도해주세요.");
         } finally {
@@ -243,14 +248,6 @@ export default function ResetPasswordPage() {
                         </button>
                     </div>
 
-                    {success && (
-                        <>
-                            <div style={{ height: spx(16) }} />
-                            <div role="status" style={{ fontSize: spx(20), color: "#090", fontWeight: 700 }}>
-                                비밀번호가 성공적으로 변경되었습니다. 로그인 화면으로 이동합니다.
-                            </div>
-                        </>
-                    )}
                     {err && (
                         <>
                             <div style={{ height: spx(16) }} />

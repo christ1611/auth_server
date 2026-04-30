@@ -1,6 +1,6 @@
 // src/features/auth2/pages/AgreeTermsPage.tsx
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
 
 import { withBase } from "@/ui/Header";
 import { PageShell } from "@/ui/PageShell";
@@ -84,6 +84,8 @@ function saveChecks(v: { terms: boolean; privacy: boolean; sms: boolean }) {
 export default function AgreeTermsPage() {
     const nav = useNavigate();
     const location = useLocation();
+    const [searchParams] = useSearchParams();
+    const appId = searchParams.get("app_id") || (location.state as any)?.appId || "";
     const { s, spx } = useScale();
 
     const saved = loadChecks();
@@ -121,7 +123,7 @@ export default function AgreeTermsPage() {
         const fromEvent = !!(location.state as any)?.fromEvent;
         sessionStorage.removeItem(SS_KEY);
         sessionStorage.setItem("bt.agreements", JSON.stringify(agreements));
-        nav("/auth/register", { state: { agreements, fromEvent }, replace: true });
+        nav("/auth/register", { state: { agreements, fromEvent, appId }, replace: true });
     };
 
     return (
