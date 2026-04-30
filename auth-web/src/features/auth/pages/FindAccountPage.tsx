@@ -61,7 +61,7 @@ export default function FindAccountPage() {
     const nav = useNavigate();
     const loc = useLocation() as any;
     const [searchParams] = useSearchParams();
-    const appId = searchParams.get("app_id") || String(loc.state?.appId || "");
+    const returnUrl = searchParams.get("return_url") || String(loc.state?.returnUrl || "");
 
     const [tab, setTab] = useState<TabKey>(() => (loc.state?.tab === "password" ? "password" : "username"));
 
@@ -280,8 +280,8 @@ export default function FindAccountPage() {
 
             sessionStorage.setItem("bt.pwreset.token", resetToken);
             if (confirmedUsername) sessionStorage.setItem("bt.pwreset.username", confirmedUsername);
-            if (appId) sessionStorage.setItem("bt.pwreset.app_id", appId);
-            nav("/auth/password-reset", { replace: true, state: { reset_token: resetToken, appId } });
+            if (returnUrl) sessionStorage.setItem("bt.pwreset.return_url", returnUrl);
+            nav("/auth/password-reset", { replace: true, state: { reset_token: resetToken, returnUrl } });
         } finally {
             confirmInFlightRef.current = false;
             setBusy(false);
@@ -382,9 +382,10 @@ export default function FindAccountPage() {
                                 <div style={{ display: "flex", justifyContent: "center", gap: spx(BASE.BTN_ROW_GAP) }}>
                                     <button
                                         type="button"
-                                        onClick={() => appId === "booktalk"
-                                            ? nav(`/auth/login?app_id=${appId}`, { replace: true })
-                                            : setIdResult(null)}
+                                        onClick={() => {
+                                            if (returnUrl) window.location.href = returnUrl;
+                                            else setIdResult(null);
+                                        }}
                                         style={{
                                             width: spx(549),
                                             height: spx(BASE.BTN_H),

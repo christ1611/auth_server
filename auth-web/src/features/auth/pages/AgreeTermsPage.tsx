@@ -85,7 +85,7 @@ export default function AgreeTermsPage() {
     const nav = useNavigate();
     const location = useLocation();
     const [searchParams] = useSearchParams();
-    const appId = searchParams.get("app_id") || (location.state as any)?.appId || "";
+    const returnUrl = searchParams.get("return_url") || (location.state as any)?.returnUrl || "";
     const { s, spx } = useScale();
 
     const saved = loadChecks();
@@ -123,7 +123,7 @@ export default function AgreeTermsPage() {
         const fromEvent = !!(location.state as any)?.fromEvent;
         sessionStorage.removeItem(SS_KEY);
         sessionStorage.setItem("bt.agreements", JSON.stringify(agreements));
-        nav("/auth/register", { state: { agreements, fromEvent, appId }, replace: true });
+        nav("/auth/register", { state: { agreements, fromEvent, returnUrl }, replace: true });
     };
 
     return (

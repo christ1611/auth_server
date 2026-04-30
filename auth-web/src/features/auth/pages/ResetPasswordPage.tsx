@@ -34,7 +34,7 @@ export default function ResetPasswordPage() {
     const loc = useLocation() as any;
 
     const [resetToken, setResetToken] = useState<string | null>(null);
-    const [appId, setAppId] = useState("");
+    const [returnUrl, setReturnUrl] = useState("");
     const [pw, setPw] = useState("");
     const [pw2, setPw2] = useState("");
     const [showPw, setShowPw] = useState(false);
@@ -49,7 +49,7 @@ export default function ResetPasswordPage() {
             return;
         }
         setResetToken(t);
-        setAppId(String(loc.state?.appId || sessionStorage.getItem("bt.pwreset.app_id") || ""));
+        setReturnUrl(String(loc.state?.returnUrl || sessionStorage.getItem("bt.pwreset.return_url") || ""));
     }, [loc.state, nav]);
 
     const pwPolicyOk = useMemo(() => /^(?=.*[A-Za-z])(?=.*\d).{4,20}$/.test(pw), [pw]);
@@ -89,13 +89,11 @@ export default function ResetPasswordPage() {
             }
 
             sessionStorage.removeItem("bt.pwreset.token");
-            sessionStorage.removeItem("bt.pwreset.app_id");
+            sessionStorage.removeItem("bt.pwreset.return_url");
             const u = sessionStorage.getItem("bt.pwreset.username") || "";
             sessionStorage.removeItem("bt.pwreset.username");
             await customConfirm("비밀번호가 성공적으로 변경되었습니다. 로그인해주세요.", "확인");
-            if (appId === "booktalk") {
-                nav(`/auth/login?app_id=${appId}`, { replace: true, state: { prefill_username: u } });
-            }
+            if (returnUrl) window.location.href = returnUrl;
         } catch {
             setErr("비밀번호 재설정에 실패했습니다. 다시 시도해주세요.");
         } finally {
