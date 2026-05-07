@@ -15,12 +15,12 @@ services:
       DB_NAME: inno_auth
       DB_USER: booktalk
       DB_PASS: inno2073
-      KMC_GATEWAY_BASE: https://www.innobooktox.com
+      KMC_GATEWAY_BASE: https://www.kmc.com
       KMC_PROOF_SECRET: some-long-random-secret
-      KMC_CP_ID: IOGT1001
-      KMC_CP_PW: iog12345
+      KMC_CP_ID: KMC
+      KMC_CP_PW: kmc
       KMC_URL_CODE: "002001"
-      AUTH_CORS_ORIGIN: https://auth.innoauth.com,https://www.innobooktox.com,https://innobooktox.com
+      AUTH_CORS_ORIGIN: //add
       BACKEND_BASE: http://api:5800
       UPLOAD_DIR: /app/uploads
     volumes:
